@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17.5
+    container_name: db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: teamwork.tf
+      POSTGRES_DB: postgresd
+    ports:
+      - "5432:5432"
+    networks:
+      - app-network
+    volumes:
+      - .:/docker-entrypoint-initdb.d
+      - pgdata:/var/lib/postgresql/data
+    restart: always
+
+  app:
+    build: .
+    container_name: java_app_container
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    networks:
+      - app-network
+    volumes:
+      - /opt/app/log:/var/log/app
+    restart: always
+
+volumes:
+  pgdata:
+
+networks:
+  app-network:
+    driver: bridge
